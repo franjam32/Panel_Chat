@@ -413,11 +413,18 @@ function ops9(){
 document.addEventListener('click',e=>{
  let d=e.target.closest('button')?.dataset;if(!d)return;
  if(d.pin9){let p=db.pins9||[];db.pins9=p.includes(d.pin9)?p.filter(u=>u!==d.pin9):[d.pin9,...p].slice(0,4);save();render()}
- if(d.import9)$('file9').click();
+ if(d.import9){
+ modal('<h2 id="dialogTitle">Importar aplicaciones</h2><p class="note">Añade proyectos al directorio privado sin reemplazar los chats. Puedes usar el archivo JSON o pegar su contenido.</p><button class="btn" id="browse9">Elegir archivo JSON</button><label for="paste9">Directorio de Apps Script en JSON</label><textarea rows="4" id="paste9" autocomplete="off" spellcheck="false"></textarea><footer><button class="btn" id="cancel">Cancelar</button><button class="btn primary" id="apply9">Añadir proyectos</button></footer>');
+ $('cancel').onclick=close;$('browse9').onclick=()=>$('file9').click();$('apply9').onclick=()=>receive9($('paste9').value)
+ }
 });
 $('file9').onchange=async e=>{
  let f=e.target.files[0];if(!f)return;e.target.value='';
- try{let x=JSON.parse(await f.text());if(!valid9(x.calendar)||!Array.isArray(x.scripts)||!x.scripts.every(r=>Array.isArray(r)&&r.length===3&&r.every(v=>typeof v==='string')&&editor9(r[2])))throw Error();
+ receive9(await f.text())
+};
+function receive9(value){
+ try{let x=JSON.parse(value);if(!valid9(x.calendar)||!Array.isArray(x.scripts)||!x.scripts.every(r=>Array.isArray(r)&&r.length===3&&r.every(v=>typeof v==='string')&&editor9(r[2])))throw Error();
+ if(!backup8())return notify('Exporta una copia y revisa el espacio disponible');close();
  db.scripts9=[...new Map([...(db.scripts9||[]),...x.scripts].map(r=>[r[2],r])).values()];db.calendar9=x.calendar;save();group9='Apps Script';navigate('ops9');notify(db.scripts9.length+' proyectos de Apps Script vinculados')
  }catch{notify('Selecciona Aplicaciones_Fran_v9.json')}
 };
