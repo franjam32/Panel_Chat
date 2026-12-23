@@ -1,5 +1,5 @@
-const key='panel-chat8-static-1';
-const files=['./','./index.html','./manifest.webmanifest'].map(x=>new URL(x,self.registration.scope).href);
+const key='panel-chat11-static-1';
+const files=['./','./index.html','./manifest.webmanifest','./app-icon.png'].map(x=>new URL(x,self.registration.scope).href);
 self.addEventListener('install',event=>event.waitUntil(caches.open(key).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',event=>{
